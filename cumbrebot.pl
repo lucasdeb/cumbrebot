@@ -1,5 +1,3 @@
-% CumbreBot: base de conocimiento académica. Requiere SWI-Prolog y PySwip.
-% Los datos no son condiciones actuales ni reemplazan la información oficial.
 :- encoding(utf8).
 
 % montana(identificador, nombre, región).
@@ -17,7 +15,7 @@ montana(lanin, 'Volcán Lanín', 'Neuquén / Chile').
 montana(fitz_roy, 'Fitz Roy', 'Patagonia').
 montana(torre_egger, 'Torre Egger', 'Patagonia').
 
-% Las rutas registradas no implican condiciones actuales ni acceso garantizado.
+% Las rutas registradas son de referencia, hay miles mas pero use las conocidas y documentadas.
 % ruta(Montaña, ID, nombre, referencia, categoría).
 ruta(ojos, normal_chile, 'Normal desde Chile', 'https://www.andeshandbook.org/montanismo/ruta/8/normal', alta_montana).
 ruta(ojos, polaca, 'Polaca', 'https://www.andeshandbook.org/details/general/400', alta_montana).
@@ -40,8 +38,7 @@ ruta(fitz_roy, franco_argentina, 'Franco-Argentina', 'https://www.camptocamp.org
 % Siempre se permite consultar condiciones sin suponer una ruta conocida.
 ruta(M, pendiente, 'Otra ruta / ruta sin verificar', '', sin_verificar) :- montana(M, _, _).
 
-% Clasificación preliminar del catálogo: no define dificultad clínica ni clima.
-% Alturas de referencia en metros, no mediciones propias. Algunas fuentes difieren.
+% Alturas de referencia en metros, no mediciones propias y lamentablemente no siempre oficiales
 fuente_ign('https://www.ign.gob.ar/NuestrasActividades/Geografia/DatosArgentina/MaximasAlturas').
 altura(ojos,6879,F) :- fuente_ign(F).
 altura(incahuasi,6619,F) :- fuente_ign(F).
@@ -60,7 +57,7 @@ seismil(M) :- altura(M,A,_), A >= 6000.
 tecnica(M,R) :- ruta(M,R,_,_,tecnica).
 tecnica(M,_) :- member(M,[fitz_roy,torre_egger]).
 
-% equipo(ID, nombre, volumen orientativo en decilitros). Valores didácticos editables.
+% equipo(ID, nombre, volumen orientativo en decilitros).
 equipo(navegacion,'Mapa y navegación',5).
 equipo(frontal,'Linterna frontal y batería',5).
 equipo(botiquin,'Botiquín y medicación personal',10).
@@ -103,7 +100,7 @@ requiere(M,R,_,C,casco,'Terreno técnico: revisar requisitos') :- (tecnica(M,R);
 requiere(M,R,_,C,tecnico,'Equipo especializado fuera del cálculo automático') :- (tecnica(M,R); member(tecnico,C)).
 requiere(_,_,D,C,I,'Pernocte en campamento') :- D > 1, member(campamento,C), member(I,[carpa,bolsa,aislante,cocina]).
 
-% El perfil declarado permite señalar brechas, no certificar aptitud física.
+% El perfil declarado permite señalar brechas y dar recomendaciones basicas sobre itinerario y planeamiento.
 alerta(M,_,_,_,_, 'Revisar itinerario de aclimatación para el seismil; la condición física no evita el mal de altura.') :- seismil(M).
 alerta(_,_,bajo,_,_, 'Entrenamiento declarado bajo: revisar preparación física y exigencia de la ruta.').
 alerta(M,_,_,principiante,_, 'Sin experiencia relevante declarada: revisar planificación con un referente calificado.') :- montana(M,_,_).
@@ -128,9 +125,8 @@ mejor_opcional(C,S,V,U) :- C >= 0,
     findall(k(N,V0)-[S0,V0,U0],(subconjunto(Items,S0,V0,U0),V0 =< C,N is -U0),Pares),
     keysort(Pares,[_-[S,V,U]|_]).
 
-% Máquina de Turing: lenguaje 1+; 1 = verificado, 0 = no verificado.
-% Escribe x al verificar un elemento, avanza y acepta al llegar al blanco
-% solo si leyó al menos un 1 y nunca encontró un 0.
+% Máquina de Turing: 1 = verificado, 0 = no verificado.
+% Escribe x al verificar un elemento, avanza y acepta al llegar al blanco, solo si leyo al menos un 1 y nunca encontró un 0.
 % delta(EstadoActual, Lee, EstadoNuevo, Escribe, Movimiento).
 delta(q0,1,q1,x,der).
 delta(q0,0,qr,0,quieto).

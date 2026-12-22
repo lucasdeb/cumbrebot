@@ -7,13 +7,12 @@ app = Flask(__name__)
 prolog = Prolog()
 prolog.consult(str(Path(__file__).with_name('cumbrebot.pl')))
 
-# Funcion para hacre las consultas
 def q(consulta):
     return list(prolog.query(consulta))
 
 
 def lista(atoms):
-    # Solo se utiliza con identificadores internos validados o bits enteros.
+    # Solo se usa con identificadores internos validados o bits enteros.
     return '[' + ','.join(map(str, atoms)) + ']'
 
 
@@ -27,7 +26,7 @@ condiciones = {'frio':'Frío', 'frio_intenso':'Frío intenso', 'viento':'Viento'
 DFA = {('menu',accion):accion for accion in ('montana','fisico','mochila','checklist','salir')}
 DFA.update({(estado,'volver'):'menu' for estado in ('montana','fisico','mochila','checklist')})
 DFA.update({(estado,'calcular'):estado for estado in ('montana','fisico','mochila','checklist')})
-# Un único usuario local: no se necesita una base de datos ni cuentas.
+
 estado = 'menu'
 plan = None
 
@@ -149,5 +148,4 @@ def inicio():
 
 if __name__ == '__main__':
     print('Abrí http://127.0.0.1:5000 en tu navegador. Ctrl+C para detener el servidor.')
-    # Un solo hilo para que PySwip use el mismo intérprete de Prolog.
     app.run(host='127.0.0.1',port=5000,threaded=False,debug=False)
